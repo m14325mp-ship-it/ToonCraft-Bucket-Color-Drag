@@ -27,7 +27,7 @@ val appVersion: String = providers.gradleProperty("tooncraft.version").get().als
 // in CI checkout's fetch-depth 0), or -Ptooncraft.buildNumber=<n> for a copy without git; times
 // ten plus the ABI of a one-ABI build (armeabi-v7a 1, arm64-v8a 2, x86_64 3; 0 for several), so
 // each APK of a build has its own code. Every APK before this had 1992, so a code must pass it.
-val lastFixedVersionCode = 1992
+val lastFixedVersionCode = 1993
 val buildCommits: Pair<Int, Boolean> = run {
     providers.gradleProperty("tooncraft.buildNumber").orNull?.let { listed ->
         val n = requireNotNull(listed.trim().toIntOrNull()?.takeIf { it > 0 }) { "tooncraft.buildNumber $listed is not a count" }
