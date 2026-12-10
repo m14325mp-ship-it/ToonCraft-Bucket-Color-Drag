@@ -25,9 +25,10 @@ val appVersion: String = providers.gradleProperty("tooncraft.version").get().als
 // The version code rises with every build, so an installer takes each later build as an update:
 // the commits up to the one built (`git rev-list --count HEAD`; a clone needs its whole history,
 // in CI checkout's fetch-depth 0), or -Ptooncraft.buildNumber=<n> for a copy without git; times
-// ten plus the ABI of a one-ABI build (armeabi-v7a 1, arm64-v8a 2, x86_64 3; 0 for several), so
-// each APK of a build has its own code. Every APK before this had 1992, so a code must pass it.
-val lastFixedVersionCode = 1993
+// ten plus the last fixed version-code floor and the ABI of a one-ABI build
+// (armeabi-v7a 1, arm64-v8a 2, x86_64 3; 0 for several), so every new APK is higher
+// than the previous fixed code and each APK of a build has its own code.
+val lastFixedVersionCode = 1992
 val buildCommits: Pair<Int, Boolean> = run {
     providers.gradleProperty("tooncraft.buildNumber").orNull?.let { listed ->
         val n = requireNotNull(listed.trim().toIntOrNull()?.takeIf { it > 0 }) { "tooncraft.buildNumber $listed is not a count" }
@@ -55,7 +56,9 @@ val appVersionCode: Int = run {
         "x86_64" -> 3
         else -> 0
     }
-    val code = buildCommits.first * 10 + abi
+    // Keep every new build above the last fixed APK code, even when this repository
+    // has only a small number of commits (for example, a newly imported GitHub repo).
+    val code = lastFixedVersionCode + buildCommits.first * 10 + abi
     require(code > lastFixedVersionCode && buildCommits.first < 200_000_000) {
         "version code $code (build ${buildCommits.first}) is not past $lastFixedVersionCode, the code every APK before had"
     }
