@@ -504,10 +504,10 @@ fun EditorScreen(vm: CanvasViewModel) {
                     effectMenu = row to header
                     popover = Popover.EFFECT_MENU
                     anchor = Offset(x + panelShift, y)
-                }) { x, y ->
+                }, onColourWell = { x, y ->
                     popover = Popover.COLOUR
                     anchor = Offset(x + panelShift, y)
-                }
+                })
             }
         }
         // The layer button opens the selected layer's properties as a floating card over the canvas.
@@ -521,10 +521,10 @@ fun EditorScreen(vm: CanvasViewModel) {
                 effectMenu = row to header
                 popover = Popover.EFFECT_MENU
                 anchor = Offset(x + floatLeft - (w - z.sideBar - z.panelWidth), y)
-            }, leftOverride = floatLeft, floating = true) { x, y ->
+            }, onColourWell = { x, y ->
                 popover = Popover.COLOUR
                 anchor = Offset(x + floatLeft - (w - z.sideBar - z.panelWidth), y)
-            }
+            }, leftOverride = floatLeft, floating = true)
         }
         Timeline(s, vm, w, h - timelineH, timelineH, tl, renamingRow, onRenamed = { renamingRow = null }, onFps = { popover = if (popover == Popover.FPS) null else Popover.FPS }, onSettings = { which, x, y ->
             popover = which
@@ -897,7 +897,7 @@ private fun ColourDropOverlay(
                             if (inCanvas && currentEnabled) {
                                 val px = last.x
                                 val py = last.y
-                                val id = Long.MAX_VALUE - 17L
+                                val id = ULong.MAX_VALUE - 17uL
                                 s.pointerNow(id, Phase.DOWN, PointerKind.TOUCH, px, py, 1f, 1f, 0f, 0f, 0f)
                                 s.pointerNow(id, Phase.UP, PointerKind.TOUCH, px, py, 1f, 1f, 0f, 0f, 0f)
                                 vm.changed()
